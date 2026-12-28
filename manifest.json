@@ -1,0 +1,42 @@
+{
+  "name": "ورقة سكان — ماسح المستندات الذكي",
+  "short_name": "ورقة سكان",
+  "description": "امسح مستندات العمل ضوئياً، عدّل الحواف والفلاتر، أضف توقيعك وصدّر PDF لمشاركته فوراً عبر واتساب.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b141a",
+  "theme_color": "#0d9488",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "مسح مستند جديد",
+      "short_name": "كاميرا",
+      "url": "./index.html?action=camera",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "استيراد صورة",
+      "short_name": "المعرض",
+      "url": "./index.html?action=import",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

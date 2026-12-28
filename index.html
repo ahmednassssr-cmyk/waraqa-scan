@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="description" content="ورقة سكان — تطبيق مسح المستندات الذكي بديل CamScanner. تصوير مباشر أو استيراد من المعرض، قص الزوايا، فلاتر تحسين، توقيع إلكتروني، تصدير PDF ومشاركة فورية على واتساب." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ورقة سكان" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <title>ورقة سكان — ماسح المستندات الذكي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Hidden File Inputs -->
+  <input id="file-gallery" type="file" accept="image/*" multiple class="sr-only" />
+  <input id="file-native-cam" type="file" accept="image/*" capture="environment" class="sr-only" />
+  <input id="file-add-pages" type="file" accept="image/*" multiple class="sr-only" />
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- VIEW 1: LIBRARY -->
+  <section id="view-library" class="view">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img src="./icons/icon-192.png" alt="شعار ورقة سكان" class="brand-icon" />
+          <div>
+            <h1 class="brand-title">ورقة سكان</h1>
+            <p class="brand-sub">مسح ضوئي، تحسين ذكي، وتصدير PDF لواتساب</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-install-pwa" class="btn btn-soft btn-sm hidden" type="button">تثبيت التطبيق</button>
+          <button id="btn-theme-toggle" class="btn-icon" type="button" title="تبديل المظهر" aria-label="تبديل المظهر">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="library-toolbar" class="library-toolbar hidden">
+        <div class="search-wrap">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search-input" class="search-input" type="search" placeholder="ابحث باسم المستند..." />
+        </div>
+        <div class="library-meta">
+          <span id="docs-count-label">0 مستند</span>
+          <button id="btn-demo-top" class="btn btn-ghost btn-sm" type="button">+ فاتورة تجريبية</button>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+            <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+            <line x1="7" y1="12" x2="17" y2="12"/>
+          </svg>
+        </div>
+        <h2>امسح مستندات العمل خلال ثوانٍ</h2>
+        <p>صوّر الأوراق والفواتير والعقود مباشرة بالكاميرا أو اختر صوراً من هاتفك. التطبيق يكتشف الحواف، يزيل الظلال، ويحوّلها لملف PDF جاهز للإرسال عبر واتساب.</p>
+        <div class="empty-actions">
+          <button id="btn-empty-camera" class="btn btn-primary btn-lg" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            تصوير مباشر
+          </button>
+          <button id="btn-empty-gallery" class="btn btn-secondary btn-lg" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            اختيار من الصور
+          </button>
+          <button id="btn-empty-demo" class="btn btn-soft btn-lg" type="button">
+            تجربة فاتورة نموذجية
+          </button>
+        </div>
+
+        <div class="feature-strip">
+          <div class="feature-chip">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+            قص وتعديل الزوايا
+          </div>
+          <div class="feature-chip">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>
+            فلاتر إزالة الظلال
+          </div>
+          <div class="feature-chip">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            دمج عدة صفحات PDF
+          </div>
+          <div class="feature-chip">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            مشاركة فورية لواتساب
+          </div>
+        </div>
+      </div>
+
+      <!-- Documents Grid -->
+      <div id="docs-grid" class="docs-grid hidden"></div>
+      <div id="search-empty" class="empty-state hidden">
+        <h2>لا توجد نتائج مطابقة</h2>
+        <p>جرّب كلمة بحث أخرى أو امسح مستنداً جديداً.</p>
+      </div>
+    </main>
+
+    <!-- Floating Capture Dock -->
+    <div id="fab-dock" class="fab-dock">
+      <button id="btn-fab-camera" class="btn btn-primary" type="button">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        مسح بالكاميرا
+      </button>
+      <button id="btn-fab-gallery" class="btn btn-secondary" type="button">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        استيراد صور
+      </button>
+    </div>
+  </section>
+
+  <!-- VIEW 2: CAMERA -->
+  <section id="view-camera" class="camera-view hidden" aria-label="كاميرا المسح الضوئي">
+    <div class="camera-topbar">
+      <button id="btn-cam-close" class="cam-pill" type="button">إغلاق</button>
+      <div id="cam-status" style="font-size:0.86rem;font-weight:700;color:#e2e8f0;">وجّه الورقة داخل الإطار</div>
+      <div style="display:flex;gap:8px;">
+        <button id="btn-cam-torch" class="cam-pill hidden" type="button" title="الفلاش">فلاش</button>
+        <button id="btn-cam-switch" class="cam-pill" type="button" title="تبديل الكاميرا">تبديل</button>
+      </div>
+    </div>
+
+    <div class="camera-stage">
+      <video id="camera-video" autoplay playsinline muted></video>
+      <div id="camera-guide" class="camera-guide">
+        <div class="corner-mark tl"></div>
+        <div class="corner-mark tr"></div>
+        <div class="corner-mark br"></div>
+        <div class="corner-mark bl"></div>
+      </div>
+      <div id="camera-fallback" class="camera-fallback hidden">
+        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.6"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+        <h3>تعذر فتح الكاميرا المباشرة</h3>
+        <p>يمكنك استخدام كاميرا الهاتف مباشرة أو اختيار صور جاهزة من المعرض أو تجربة فاتورة نموذجية.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button id="btn-cam-native-pick" class="btn btn-primary" type="button">فتح كاميرا الجهاز / اختيار صورة</button>
+          <button id="btn-cam-demo-pick" class="btn btn-secondary" type="button" style="background:#1e293b;color:#fff;border-color:#334155;">تجربة فاتورة نموذجية</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="camera-bottom">
+      <button id="btn-cam-gallery" class="cam-pill" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        المعرض
+      </button>
+
+      <button id="btn-shutter" class="shutter-btn" type="button" aria-label="التقاط صورة"></button>
+
+      <button id="btn-cam-done" class="shot-thumb-btn hidden" type="button" title="إنهاء ومتابعة للتعديل">
+        <img id="cam-last-thumb" src="" alt="آخر لقطة" />
+        <span id="cam-shot-count" class="shot-count">0</span>
+      </button>
+      <div id="btn-cam-done-spacer" style="width:74px;"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: DOCUMENT EDITOR -->
+  <section id="view-document" class="view hidden">
+    <header class="topbar">
+      <div class="topbar-inner editor-topbar">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+          <button id="btn-back-lib" class="btn-icon" type="button" title="الرجوع للمكتبة" aria-label="الرجوع للمكتبة">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <input id="editor-doc-name" class="doc-name-input" type="text" value="" placeholder="اسم المستند" aria-label="اسم المستند" />
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-open-export" class="btn btn-whatsapp btn-sm" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            PDF / واتساب
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="editor-shell">
+      <!-- Preview + Pages Strip -->
+      <div class="stage-column">
+        <div class="preview-stage">
+          <img id="editor-preview-img" src="" alt="معاينة الصفحة الممسوحة" />
+          <div id="stage-busy" class="stage-busy hidden">
+            <div class="spinner"></div>
+            <span>جاري معالجة المستند...</span>
+          </div>
+          <span id="stage-page-pill" class="stage-overlay-pill">صفحة 1 من 1</span>
+        </div>
+
+        <div class="pages-strip-card">
+          <div class="pages-strip-head">
+            <span class="pages-strip-title">صفحات المستند (<span id="strip-count">0</span>)</span>
+            <div style="display:flex;gap:6px;">
+              <button id="btn-add-camera" class="btn btn-soft btn-sm" type="button">+ تصوير</button>
+              <button id="btn-add-gallery" class="btn btn-secondary btn-sm" type="button">+ صورة</button>
+            </div>
+          </div>
+
+          <div id="pages-strip" class="pages-strip"></div>
+
+          <div class="page-order-actions">
+            <button id="btn-page-prev" class="btn btn-secondary btn-sm" type="button">تقديم ▸</button>
+            <button id="btn-page-next" class="btn btn-secondary btn-sm" type="button">◂ تأخير</button>
+            <button id="btn-page-rotate" class="btn btn-secondary btn-sm" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
+              تدوير 90°
+            </button>
+            <button id="btn-page-delete" class="btn btn-danger-soft btn-sm" type="button" style="margin-right:auto;">حذف الصفحة</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Tool Panel -->
+      <aside class="tools-panel">
+        <div class="tool-tabs" role="tablist">
+          <button class="tool-tab active" data-tab="filter" type="button" role="tab">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            الفلاتر
+          </button>
+          <button class="tool-tab" data-tab="crop" type="button" role="tab">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+            القص
+          </button>
+          <button class="tool-tab" data-tab="sign" type="button" role="tab">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            توقيع
+          </button>
+          <button class="tool-tab" data-tab="watermark" type="button" role="tab">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            علامة
+          </button>
+        </div>
+
+        <!-- TAB: Filters -->
+        <div id="tab-filter" class="tool-section">
+          <h4 class="tool-section-title">تحسين جودة المستند</h4>
+          <div class="filter-grid">
+            <button class="filter-btn" data-filter="original" type="button">أصلي</button>
+            <button class="filter-btn active" data-filter="magic" type="button">سحري ✨</button>
+            <button class="filter-btn" data-filter="bw" type="button">أبيض وأسود</button>
+            <button class="filter-btn" data-filter="grayscale" type="button">رمادي</button>
+            <button class="filter-btn" data-filter="lighten" type="button">تفتيح</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>السطوع</span><span id="val-brightness">0</span></div>
+            <input id="rng-brightness" type="range" min="-50" max="50" value="0" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>التباين / حدة النص</span><span id="val-contrast">10</span></div>
+            <input id="rng-contrast" type="range" min="-30" max="60" value="10" />
+          </div>
+
+          <div class="panel-divider"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn-apply-filter-all" class="btn btn-soft btn-sm" style="flex:1;" type="button">تطبيق على كل الصفحات</button>
+            <button id="btn-reset-filter" class="btn btn-secondary btn-sm" type="button">إعادة ضبط</button>
+          </div>
+        </div>
+
+        <!-- TAB: Crop -->
+        <div id="tab-crop" class="tool-section hidden">
+          <h4 class="tool-section-title">قص وتعديل منظور الورقة</h4>
+          <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">عدّل زوايا الورقة الأربع يدوياً أو دع التطبيق يكتشف حدود المستند تلقائياً ويفرد الصورة بدقة.</p>
+          <button id="btn-open-cropper" class="btn btn-primary" type="button">تعديل الزوايا يدوياً</button>
+          <button id="btn-auto-detect" class="btn btn-soft" type="button">إعادة الاكتشاف التلقائي للحواف</button>
+          <button id="btn-crop-full" class="btn btn-secondary btn-sm" type="button">إلغاء القص (الصورة كاملة)</button>
+        </div>
+
+        <!-- TAB: Signature -->
+        <div id="tab-sign" class="tool-section hidden">
+          <h4 class="tool-section-title">التوقيع الإلكتروني</h4>
+          <button id="btn-open-sig" class="btn btn-primary" type="button">رسم توقيع جديد</button>
+          <div id="sig-controls" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="field-label" style="margin:0;">موضع التوقيع على الورقة</div>
+            <div class="chip-row">
+              <button class="chip" data-sig-pos="bottom-left" type="button">أسفل اليسار</button>
+              <button class="chip" data-sig-pos="bottom-center" type="button">المنتصف</button>
+              <button class="chip" data-sig-pos="bottom-right" type="button">أسفل اليمين</button>
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>حجم التوقيع</span><span id="val-sig-size">28%</span></div>
+              <input id="rng-sig-size" type="range" min="14" max="55" value="28" />
+            </div>
+            <button id="btn-remove-sig" class="btn btn-danger-soft btn-sm" type="button">إزالة التوقيع</button>
+          </div>
+        </div>
+
+        <!-- TAB: Watermark -->
+        <div id="tab-watermark" class="tool-section hidden">
+          <h4 class="tool-section-title">العلامة المائية</h4>
+          <div>
+            <label class="field-label" for="inp-watermark">نص العلامة المائية</label>
+            <input id="inp-watermark" class="text-input" type="text" placeholder="مثال: سري / نسخة رسمية" />
+          </div>
+          <div class="chip-row">
+            <button class="chip" data-wm="نسخة رسمية" type="button">نسخة رسمية</button>
+            <button class="chip" data-wm="سري للغاية" type="button">سري للغاية</button>
+            <button class="chip" data-wm="معتمد" type="button">معتمد</button>
+            <button class="chip" data-wm="للمراجعة فقط" type="button">للمراجعة فقط</button>
+            <button class="chip" data-wm="" type="button">بدون</button>
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>شفافية العلامة</span><span id="val-wm-opacity">16%</span></div>
+            <input id="rng-wm-opacity" type="range" min="6" max="45" value="16" />
+          </div>
+          <button id="btn-apply-wm-all" class="btn btn-soft btn-sm" type="button">تطبيق على كل الصفحات</button>
+        </div>
+
+        <div class="panel-divider"></div>
+        <button id="btn-panel-share" class="btn btn-whatsapp" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          تصدير PDF ومشاركة واتساب
+        </button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- MODAL: PERSPECTIVE CROPPER -->
+  <div id="modal-crop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h3 id="crop-title">تعديل زوايا المستند (Perspective Crop)</h3>
+        <button id="btn-crop-close" class="btn-icon" type="button" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="crop-canvas-wrap">
+          <canvas id="crop-canvas"></canvas>
+        </div>
+        <p class="crop-hint">اسحب الدوائر الأربع لضبط زوايا الورقة بدقة — سيتم فردها تلقائياً.</p>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-crop-auto" class="btn btn-soft btn-sm" type="button">اكتشاف تلقائي</button>
+        <button id="btn-crop-reset" class="btn btn-secondary btn-sm" type="button">ملء الإطار</button>
+        <button id="btn-crop-apply" class="btn btn-primary" type="button">تطبيق القص</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SIGNATURE PAD -->
+  <div id="modal-sig" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sig-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="sig-title">ارسم توقيعك الإلكتروني</h3>
+        <button id="btn-sig-close" class="btn-icon" type="button" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="sig-pad-wrap">
+          <canvas id="sig-canvas" width="480" height="210"></canvas>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div class="color-dots" aria-label="لون التوقيع">
+            <button class="color-dot active" data-sig-color="#0f172a" style="background:#0f172a;" type="button" title="أسود"></button>
+            <button class="color-dot" data-sig-color="#1d4ed8" style="background:#1d4ed8;" type="button" title="أزرق حبر"></button>
+            <button class="color-dot" data-sig-color="#0f766e" style="background:#0f766e;" type="button" title="أخضر داكن"></button>
+          </div>
+          <button id="btn-sig-clear" class="btn btn-secondary btn-sm" type="button">مسح اللوحة</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-sig-cancel" class="btn btn-secondary" type="button">إلغاء</button>
+        <button id="btn-sig-save" class="btn btn-primary" type="button">إضافة التوقيع للمستند</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORT PDF & WHATSAPP SHARE -->
+  <div id="modal-export" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="export-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="export-title">تصدير PDF ومشاركة عبر واتساب</h3>
+        <button id="btn-export-close" class="btn-icon" type="button" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label" for="exp-filename">اسم ملف PDF</label>
+          <input id="exp-filename" class="text-input" type="text" placeholder="اسم المستند" />
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="exp-pagesize">مقاس الصفحة</label>
+            <select id="exp-pagesize" class="select-input">
+              <option value="a4" selected>A4 قياسي (موصى به)</option>
+              <option value="letter">Letter أمريكي</option>
+              <option value="fit">مطابق لحجم الصورة</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="exp-quality">جودة وحجم الملف</label>
+            <select id="exp-quality" class="select-input">
+              <option value="high">عالية (للطباعة)</option>
+              <option value="medium" selected>متوازنة (مثالية لواتساب)</option>
+              <option value="low">مضغوطة (حجم صغير جداً)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="exp-caption">رسالة مرفقة لواتساب (اختياري)</label>
+          <input id="exp-caption" class="text-input" type="text" placeholder="مثال: مرفق الفاتورة بعد المسح الضوئي" />
+        </div>
+        <div class="pdf-summary">
+          <span id="exp-summary-pages">جاري الحساب...</span>
+          <strong id="exp-summary-size" dir="ltr">—</strong>
+        </div>
+        <div class="wa-note">
+          على <strong>الموبايل</strong> سيفتح زر واتساب قائمة المشاركة لإرسال ملف الـ PDF مباشرة داخل المحادثة. على <strong>الكمبيوتر</strong> سيتم تحميل الملف فوراً مع خيار فتح واتساب ويب لإرفاقه بسهولة.
+        </div>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <div style="display:flex;gap:8px;">
+          <button id="btn-export-download" class="btn btn-secondary" type="button">تحميل PDF</button>
+          <button id="btn-export-preview" class="btn btn-ghost btn-sm" type="button">معاينة</button>
+        </div>
+        <button id="btn-export-whatsapp" class="btn btn-whatsapp" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          مشاركة عبر واتساب
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
